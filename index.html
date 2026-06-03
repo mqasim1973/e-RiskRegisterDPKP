@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kertas Kerja E-Risk Register DPKP</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* Format cetak standar kertas kerja landscape pemerintah */
+    @media print {
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      body { background-color: white; color: black; font-size: 10px; }
+      .print-container { max-width: 100%; padding: 0; margin: 0; box-shadow: none; }
+      table { border-collapse: collapse; width: 100%; margin-top: 15px; }
+      th, td { border: 1px solid black !important; padding: 4px; font-size: 9px; word-wrap: break-word; }
+      th { background-color: #f3f4f6 !important; color: black !important; }
+      .page-break { page-break-after: always; }
+    }
+    
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans min-h-screen flex flex-col">
+
+  <!-- Toast Notification Center -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[9999] space-y-2 pointer-events-none no-print"></div>
+
+  <!-- Header / Navbar -->
+  <header class="bg-blue-950 border-b border-blue-800 shadow-xl px-6 py-4 no-print">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="bg-blue-600 p-2.5 rounded-xl shadow-lg">
+          <i data-lucide="shield-alert" class="w-8 h-8 text-white"></i>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-xl tracking-tight text-white">E-RISK REGISTER</h1>
+          <p class="text-xs text-blue-300">Penyusunan Kertas Kerja Manajemen Risiko</p>
+        </div>
+      </div>
+      <!-- Menu Navigation -->
+      <nav class="flex flex-wrap gap-2">
+        <button onclick="switchTab('dashboard')" id="tab-dashboard" class="px-4 py-2 rounded-lg font-semibold text-sm transition-all duration-200 bg-blue-600 text-white">
+          <i data-lucide="layout-dashboard" class="inline w-4 h-4 mr-1"></i> Dashboard & Peta
+        </button>
+        <button onclick="switchTab('f2')" id="tab-f2" class="px-3 py-2 rounded-lg font-semibold text-sm transition-all duration-200 hover:bg-blue-800 text-slate-300">
+          Form 2: Identifikasi
+        </button>
+        <button onclick="switchTab('f3f4')" id="tab-f3f4" class="px-3 py-2 rounded-lg font-semibold text-sm transition-all duration-200 hover:bg-blue-800 text-slate-300">
+          Form 3 & 4: Analisis
+        </button>
+        <button onclick="switchTab('f6')" id="tab-f6" class="px-3 py-2 rounded-lg font-semibold text-sm transition-all duration-200 hover:bg-blue-800 text-slate-300">
+          Form 6: RTP
+        </button>
+        <button onclick="switchTab('f7f8')" id="tab-f7f8" class="px-3 py-2 rounded-lg font-semibold text-sm transition-all duration-200 hover:bg-blue-800 text-slate-300">
+          Form 7 & 8: Infokom & Mon
+        </button>
+        <button onclick="switchTab('f9')" id="tab-f9" class="px-3 py-2 rounded-lg font-semibold text-sm transition-all duration-200 hover:bg-blue-800 text-slate-300">
+          Form 9: Realisasi
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-grow max-w-7xl w-full mx-auto p-4 md:p-6 print-container">
+    
+    <!-- === DASHBOARD & PETA RISIKO === -->
+    <section id="sec-dashboard" class="space-y-6">
+      
+      <!-- Top Stats Card Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 no-print">
+        <div class="bg-slate-800 border border-slate-700 p-5 rounded-xl shadow-md">
+          <span class="text-xs text-slate-400 font-semibold block uppercase">Total Risiko Teridentifikasi</span>
+          <div class="flex items-baseline justify-between mt-2">
+            <span id="stat-total" class="text-3xl font-extrabold text-blue-400">0</span>
+            <i data-lucide="database" class="text-blue-500 w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="bg-slate-800 border border-slate-700 p-5 rounded-xl shadow-md border-l-4 border-l-red-500">
+          <span class="text-xs text-slate-400 font-semibold block uppercase">Risiko Level Tinggi</span>
+          <div class="flex items-baseline justify-between mt-2">
+            <span id="stat-tinggi" class="text-3xl font-extrabold text-red-500">0</span>
+            <i data-lucide="alert-triangle" class="text-red-500 w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="bg-slate-800 border border-slate-700 p-5 rounded-xl shadow-md border-l-4 border-l-yellow-400">
+          <span class="text-xs text-slate-400 font-semibold block uppercase">Risiko Level Sedang</span>
+          <div class="flex items-baseline justify-between mt-2">
+            <span id="stat-sedang" class="text-3xl font-extrabold text-yellow-400">0</span>
+            <i data-lucide="trending-up" class="text-yellow-400 w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="bg-slate-800 border border-slate-700 p-5 rounded-xl shadow-md border-l-4 border-l-green-500">
+          <span class="text-xs text-slate-400 font-semibold block uppercase">Risiko Level Rendah</span>
+          <div class="flex items-baseline justify-between mt-2">
+            <span id="stat-rendah" class="text-3xl font-extrabold text-green-500">0</span>
+            <i data-lucide="check-circle" class="text-green-500 w-5 h-5"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Peta Risiko 5x5 -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <div class="bg-slate-800 border border-slate-700 p-6 rounded-2xl shadow-md lg:col-span-1">
+          <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2 border-b border-slate-700 pb-2">
+            <i data-lucide="grid" class="text-blue-500"></i> Matriks Peta Risiko (5x5)
+          </h3>
+          <div class="flex flex-col items-center">
+            <div class="flex">
+              <!-- Y-axis (Probabilitas) -->
+              <div class="flex flex-col justify-between text-right pr-2 font-bold text-xs text-slate-400 h-[300px] w-6">
+                <span>5</span><span>4</span><span>3</span><span>2</span><span>1</span>
+              </div>
+              <div>
+                <!-- Matrix -->
+                <div id="matrix-grid" class="grid grid-cols-5 grid-rows-5 gap-1.5 p-1.5 bg-slate-900 border border-slate-700 rounded-lg w-[300px] h-[300px]">
+                  <!-- Rendered dynamically by Javascript -->
+                </div>
+                <!-- X-axis (Dampak) -->
+                <div class="grid grid-cols-5 text-center font-bold text-xs text-slate-400 pt-2 w-[300px]">
+                  <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+                </div>
+              </div>
+            </div>
+            <div class="mt-4 flex flex-wrap gap-4 text-xs justify-center">
+              <div class="flex items-center gap-1.5"><div class="w-3.5 h-3.5 bg-emerald-600 rounded"></div> <span>Rendah (1-4)</span></div>
+              <div class="flex items-center gap-1.5"><div class="w-3.5 h-3.5 bg-yellow-400 rounded"></div> <span>Sedang (5-12)</span></div>
+              <div class="flex items-center gap-1.5"><div class="w-3.5 h-3.5 bg-red-600 rounded"></div> <span>Tinggi (15-25)</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Master View Table (Kertas Kerja Induk) -->
+        <div class="bg-slate-800 border border-slate-700 p-6 rounded-2xl shadow-md lg:col-span-2 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4 border-b border-slate-700 pb-2">
+              <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                <i data-lucide="table-properties" class="text-blue-500"></i> Master Kertas Kerja Register Risiko
+              </h3>
+              <div class="flex gap-2 no-print">
+                <button onclick="loadDatabase()" class="bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1">
+                  <i data-lucide="refresh-cw" class="w-3 h-3"></i> Sync Data
+                </button>
+                <button onclick="openExportModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1">
+                  <i data-lucide="download" class="w-3 h-3"></i> Ekspor Kertas Kerja
+                </button>
+              </div>
+            </div>
+            
+            <div class="overflow-x-auto">
+              <table id="mainRegisterTable" class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="bg-slate-900 border-b border-slate-700 text-slate-300">
+                    <th class="p-2.5">No</th>
+                    <th class="p-2.5">Kode</th>
+                    <th class="p-2.5">Pernyataan Risiko</th>
+                    <th class="p-2.5 text-center">Inheren</th>
+                    <th class="p-2.5 text-center">Residual</th>
+                    <th class="p-2.5 text-center">RTP</th>
+                    <th class="p-2.5 text-center">Target</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-700" id="mainRegisterBody">
+                  <tr>
+                    <td colspan="7" class="p-4 text-center text-slate-500 italic">Klik Sync Data untuk sinkronisasi dari Google Sheets...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- === FORM 2: IDENTIFIKASI RISIKO === -->
+    <section id="sec-f2" class="hidden bg-slate-800 border border-slate-700 rounded-2xl shadow-xl p-6 no-print">
+      <div class="border-b border-slate-700 pb-3 mb-6 flex justify-between items-center">
+        <h2 class="text-xl font-bold flex items-center gap-2 text-white">
+          <i data-lucide="file-text" class="text-blue-500"></i> Form 2: Identifikasi Risiko Strategis & Operasional
+        </h2>
+      </div>
+      <form id="f2Form" onsubmit="submitForm(event, 'F2')" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Periode Renstra</label>
+            <input type="text" id="f2-renstra" required placeholder="Contoh: 2023 - 2026" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-slate-100 focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Kategori Risiko</label>
+            <select id="f2-kategori" required class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-slate-100 focus:ring-2 focus:ring-blue-500">
+              <option value="Strategis">Strategis (Form 2a)</option>
+              <option value="Operasional">Operasional (Form 2b)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Kode Risiko (Contoh: RSP.01 / RSO.01)</label>
+            <input type="text" id="f2-kode" required placeholder="RSP.19.01.01.01" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-slate-100 focus:ring-2 focus:ring-blue-500">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Nama Program / Kegiatan / Subkegiatan</label>
+            <input type="text" id="f2-program" required placeholder="Contoh: Program Penyediaan Pangan Berkelanjutan" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-slate-100 focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Tujuan / Sasaran strategis</label>
+            <textarea id="f2-tujuan" required rows="2" placeholder="Terwujudnya ketersediaan pangan secara berkelanjutan" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-slate-100 focus:ring-2 focus:ring-blue-500"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Indikator Kinerja / Keluaran</label>
+            <textarea id="f2-indikator" required rows="2" placeholder="Persentase pemenuhan cadangan pangan kabupaten" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-slate-100 focus:ring-2 focus:ring-blue-500"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Tahap Kegiatan</label>
+            <input type="text" id="f2-tahap" placeholder="Perencanaan / Pelaksanaan / Pengadaan" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-slate-100 focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Pemilik Risiko (Jabatan/Unit)</label>
+            <input type="text" id="f2-pemilik" required placeholder="Kabid. Ketersediaan & Distribusi" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-slate-100 focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Uraian / Pernyataan Risiko (Risk Event)</label>
+            <textarea id="f2-risiko" required rows="2" placeholder="Keterlambatan penyediaan atau gagalnya panen akibat iklim ekstrim" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-slate-100 focus:ring-2 focus:ring-blue-500"></textarea>
+          </div>
+          <div class="md:col-span-2 p-4 bg-slate-900/60 rounded-xl border border-slate-700 space-y-4">
+            <h4 class="text-sm font-bold text-blue-400">Penyebab & Sumber (Sebab Risiko)</h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Kategori Sebab</label>
+                <select id="f2-kat-sebab" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-100">
+                  <option value="Man">Man (Penyuluh/Kader)</option>
+                  <option value="Money">Money (Anggaran)</option>
+                  <option value="Method">Method (SOP/Sistem)</option>
+                  <option value="Machine">Machine (Alat/Sarpas)</option>
+                  <option value="Material">Material (Benih/Bahan)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Sumber Sebab</label>
+                <select id="f2-sumber" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-100">
+                  <option value="Internal">Internal</option>
+                  <option value="Eksternal">Eksternal</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Dapat Dikendalikan? (Control)</label>
+                <select id="f2-control" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-100">
+                  <option value="C">C - Can Control (Bisa)</option>
+                  <option value="UC">UC - Uncontrollable (Tidak)</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Uraian Penyebab Risiko</label>
+              <textarea id="f2-sebab" required rows="2" placeholder="Sebutkan penyebab utama terjadinya peristiwa risiko..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-100"></textarea>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Uraian Akibat / Dampak</label>
+            <textarea id="f2-dampak" required rows="2" placeholder="Dampak Finansial, Hukum, Kinerja atau Reputasi..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-slate-100 focus:ring-2 focus:ring-blue-500"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Pihak yang Terkena Dampak</label>
+            <textarea id="f2-pihak-dampak" required rows="2" placeholder="Petani, Masyarakat Umum, Dinas Ketahanan Pangan..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-slate-100 focus:ring-2 focus:ring-blue-500"></textarea>
+          </div>
+        </div>
+        <div class="flex justify-end pt-4 border-t border-slate-700">
+          <button type="submit" id="btn-f2" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-6 rounded-lg transition-all flex items-center gap-2">
+            <i data-lucide="save" class="w-4 h-4"></i> Simpan Form 2
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- === FORM 3 & 4: ANALISIS & EVALUASI RISIKO === -->
+    <section id="sec-f3f4" class="hidden bg-slate-800 border border-slate-700 rounded-2xl shadow-xl p-6 no-print">
+      <div class="border-b border-slate-700 pb-3 mb-6 flex justify-between items-center">
+        <h2 class="text-xl font-bold flex items-center gap-2 text-white">
+          <i data-lucide="calculator" class="text-blue-500"></i> Form 3 & 4: Analisis Inheren & Residual (Sebelum vs Sesudah Pengendalian)
+        </h2>
+      </div>
+      <form id="f3f4Form" onsubmit="submitForm(event, 'F3F4')" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Pilih Risiko Teridentifikasi (Form 2)</label>
+            <select id="f3f4-select" required onchange="onRiskSelected(this, 'f3f4')" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-slate-100 focus:ring-2 focus:ring-blue-500">
+              <option value="">-- Hubungkan dengan Data Identifikasi --</option>
+            </select>
+          </div>
+          
+          <!-- Pengukuran Risiko Inheren (Form 3a) -->
+          <div class="p-5 bg-slate-900/60 rounded-xl border border-slate-700 space-y-4">
+            <h4 class="text-sm font-bold text-blue-400 uppercase flex items-center gap-2 border-b border-slate-700 pb-2">
+              <span>(Form 3a) Pengukuran Risiko Inheren</span>
+            </h4>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Probabilitas Inheren</label>
+                <select id="f3f4-iprob" required onchange="calculateFormSkor('f3f4-iprob', 'f3f4-idamp', 'f3f4-iskor', 'f3f4-itingkat')" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2">
+                  <option value="1">1 - Jarang Sekali</option><option value="2">2 - Jarang</option><option value="3">3 - Sering</option><option value="4">4 - Sangat Sering</option><option value="5">5 - Hampir Pasti</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Dampak Inheren</label>
+                <select id="f3f4-idamp" required onchange="calculateFormSkor('f3f4-iprob', 'f3f4-idamp', 'f3f4-iskor', 'f3f4-itingkat')" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2">
+                  <option value="1">1 - Sangat Rendah</option><option value="2">2 - Rendah</option><option value="3">3 - Sedang</option><option value="4">4 - Tinggi</option><option value="5">5 - Bencana</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex items-center justify-between bg-slate-800 p-3 rounded-lg border border-slate-700">
+              <span class="text-xs text-slate-400">Skor Inheren: <strong id="f3f4-iskor" class="text-lg text-white ml-1">1</strong></span>
+              <span id="f3f4-itingkat" class="text-xs font-bold px-2.5 py-1 rounded bg-green-500 text-white">Rendah</span>
+            </div>
+          </div>
+
+          <!-- Pengendalian yang Terpasang (Form 4) -->
+          <div class="p-5 bg-slate-900/60 rounded-xl border border-slate-700 space-y-4">
+            <h4 class="text-sm font-bold text-blue-400 uppercase flex items-center gap-2 border-b border-slate-700 pb-2">
+              <span>(Form 4) Kegiatan Pengendalian Existing</span>
+            </h4>
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Uraian Pengendalian yang Terpasang</label>
+              <textarea id="f3f4-puraian" required placeholder="SOP Pemeliharaan berkala, Rapat Evaluasi Bulanan..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm" rows="2"></textarea>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Celah Pengendalian</label>
+                <input type="text" id="f3f4-pcelah" placeholder="Celah/Kelemahan kontrol..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Efektivitas Kontrol</label>
+                <select id="f3f4-pefektif" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm">
+                  <option value="Belum Memadai">Belum Memadai</option>
+                  <option value="Memadai">Memadai</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pengukuran Risiko Residual (Form 3b) -->
+          <div class="p-5 bg-slate-900/60 rounded-xl border border-slate-700 space-y-4">
+            <h4 class="text-sm font-bold text-blue-400 uppercase flex items-center gap-2 border-b border-slate-700 pb-2">
+              <span>(Form 3b) Pengukuran Risiko Residual</span>
+            </h4>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Probabilitas Residual</label>
+                <select id="f3f4-rprob" required onchange="calculateFormSkor('f3f4-rprob', 'f3f4-rdamp', 'f3f4-rskor', 'f3f4-rtingkat')" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2">
+                  <option value="1">1 - Jarang Sekali</option><option value="2">2 - Jarang</option><option value="3">3 - Sering</option><option value="4">4 - Sangat Sering</option><option value="5">5 - Hampir Pasti</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Dampak Residual</label>
+                <select id="f3f4-rdamp" required onchange="calculateFormSkor('f3f4-rprob', 'f3f4-rdamp', 'f3f4-rskor', 'f3f4-rtingkat')" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2">
+                  <option value="1">1 - Sangat Rendah</option><option value="2">2 - Rendah</option><option value="3">3 - Sedang</option><option value="4">4 - Tinggi</option><option value="5">5 - Bencana</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex items-center justify-between bg-slate-800 p-3 rounded-lg border border-slate-700">
+              <span class="text-xs text-slate-400">Skor Residual: <strong id="f3f4-rskor" class="text-lg text-white ml-1">1</strong></span>
+              <span id="f3f4-rtingkat" class="text-xs font-bold px-2.5 py-1 rounded bg-green-500 text-white">Rendah</span>
+            </div>
+          </div>
+
+          <!-- Respon Risiko -->
+          <div class="p-5 bg-slate-900/60 rounded-xl border border-slate-700 space-y-4 flex flex-col justify-between">
+            <div>
+              <h4 class="text-sm font-bold text-blue-400 uppercase border-b border-slate-700 pb-2">Rencana Respon Risiko</h4>
+              <p class="text-xs text-slate-400 mt-1 mb-3">Tindakan penyikapan instansi terhadap tingkat risiko residual.</p>
+              <select id="f3f4-respon" required class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-100">
+                <option value="Kurangi Risiko (Mitigasi)">Kurangi Risiko (Mitigasi)</option>
+                <option value="Hindari Risiko">Hindari Risiko</option>
+                <option value="Transfer Risiko (Asuransi/Pihak Ke-3)">Transfer Risiko (Asuransi/Pihak Ke-3)</option>
+                <option value="Terima Risiko">Terima Risiko (Accept)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="flex justify-end pt-4 border-t border-slate-700">
+          <button type="submit" id="btn-f3f4" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-6 rounded-lg transition-all flex items-center gap-2">
+            <i data-lucide="save" class="w-4 h-4"></i> Simpan Form 3 & 4
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- === FORM 6: RENCANA TINDAK PENGENDALIAN (RTP) === -->
+    <section id="sec-f6" class="hidden bg-slate-800 border border-slate-700 rounded-2xl shadow-xl p-6 no-print">
+      <div class="border-b border-slate-700 pb-3 mb-6">
+        <h2 class="text-xl font-bold flex items-center gap-2 text-white">
+          <i data-lucide="shield-plus" class="text-blue-500"></i> Form 6: Rencana Tindak Pengendalian (RTP)
+        </h2>
+      </div>
+      <form id="f6Form" onsubmit="submitForm(event, 'F6')" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Pilih Risiko Teranalisis (Dari Kertas Kerja 3 & 4)</label>
+            <select id="f6-select" required class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-slate-100 focus:ring-2 focus:ring-blue-500">
+              <option value="">-- Hubungkan dengan Data Form Analisis --</option>
+            </select>
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Rencana Tindak Pengendalian (RTP) Tambahan yang Diperlukan</label>
+            <textarea id="f6-rtp" required rows="3" placeholder="Deskripsikan program aksi perbaikan/penguatan kontrol sistem..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-slate-100 focus:ring-2 focus:ring-blue-500"></textarea>
+          </div>
+          
+          <!-- Target Risk setelah RTP -->
+          <div class="p-5 bg-slate-900/60 rounded-xl border border-slate-700 space-y-4">
+            <h4 class="text-sm font-bold text-blue-400 uppercase flex items-center gap-2 border-b border-slate-700 pb-2">
+              <span>Target Risk (Pasca Pelaksanaan RTP)</span>
+            </h4>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Probabilitas Target</label>
+                <select id="f6-tprob" required onchange="calculateFormSkor('f6-tprob', 'f6-tdamp', 'f6-tskor', 'f6-ttingkat')" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2">
+                  <option value="1">1 - Jarang Sekali</option><option value="2">2 - Jarang</option><option value="3">3 - Sering</option><option value="4">4 - Sangat Sering</option><option value="5">5 - Hampir Pasti</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Dampak Target</label>
+                <select id="f6-tdamp" required onchange="calculateFormSkor('f6-tprob', 'f6-tdamp', 'f6-tskor', 'f6-ttingkat')" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2">
+                  <option value="1">1 - Sangat Rendah</option><option value="2">2 - Rendah</option><option value="3">3 - Sedang</option><option value="4">4 - Tinggi</option><option value="5">5 - Bencana</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex items-center justify-between bg-slate-800 p-3 rounded-lg border border-slate-700">
+              <span class="text-xs text-slate-400">Target Skor: <strong id="f6-tskor" class="text-lg text-white ml-1">1</strong></span>
+              <span id="f6-ttingkat" class="text-xs font-bold px-2.5 py-1 rounded bg-green-500 text-white">Rendah</span>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Penanggung Jawab RTP (Pemilik Proses)</label>
+              <input type="text" id="f6-pj" required placeholder="Kabid. Ketahanan Pangan / Seksi Distribusi" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-slate-100 focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Target Waktu Penyelesaian</label>
+              <input type="text" id="f6-waktu" required placeholder="Contoh: Triwulan II" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-slate-100 focus:ring-2 focus:ring-blue-500">
+            </div>
+          </div>
+        </div>
+        <div class="flex justify-end pt-4 border-t border-slate-700">
+          <button type="submit" id="btn-f6" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-6 rounded-lg transition-all flex items-center gap-2">
+            <i data-lucide="save" class="w-4 h-4"></i> Simpan Form 6
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- === FORM 7 & 8: INFO-KOM & RENCANA MONITORING === -->
+    <section id="sec-f7f8" class="hidden bg-slate-800 border border-slate-700 rounded-2xl shadow-xl p-6 no-print">
+      <div class="border-b border-slate-700 pb-3 mb-6">
+        <h2 class="text-xl font-bold flex items-center gap-2 text-white">
+          <i data-lucide="info" class="text-blue-500"></i> Form 7 & 8: Pengkomunikasian (Infokom) & Rencana Monitoring Pemantauan
+        </h2>
+      </div>
+      <form id="f7f8Form" onsubmit="submitForm(event, 'F7F8')" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Pilih Risiko Teranalisis</label>
+            <select id="f7f8-select" required class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-slate-100 focus:ring-2 focus:ring-blue-500">
+              <option value="">-- Hubungkan dengan Data Form Analisis --</option>
+            </select>
+          </div>
+
+          <!-- Form 7: Infokom -->
+          <div class="p-5 bg-slate-900/60 rounded-xl border border-slate-700 space-y-4">
+            <h4 class="text-sm font-bold text-emerald-400 uppercase flex items-center gap-2 border-b border-slate-700 pb-2">
+              <span>(Form 7) Rencana Informasi & Komunikasi</span>
+            </h4>
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Kegiatan Pengendalian yang Dibutuhkan</label>
+              <input type="text" id="f7-kegiatan" required placeholder="SOP, Sosialisasi, Rapat Teknis..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-slate-100">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Media / Sarana Pengkomunikasian</label>
+              <input type="text" id="f7-media" required placeholder="Bimtek, Portal Web, Nota Dinas..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-slate-100">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Penyedia Informasi</label>
+                <input type="text" id="f7-penyedia" required placeholder="Seksi Distribusi Pangan" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-slate-100">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Penerima Informasi</label>
+                <input type="text" id="f7-penerima" required placeholder="Petani & Penyuluh Lapangan" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-slate-100">
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Rencana Waktu Infokom</label>
+                <input type="text" id="f7-rwaktu" required placeholder="Mei" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-slate-100">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Realisasi Waktu Infokom</label>
+                <input type="text" id="f7-realwaktu" placeholder="Juni" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-slate-100">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Keterangan Tambahan Infokom</label>
+              <input type="text" id="f7-ket" placeholder="Laporan Pelaksanaan telah didokumentasikan" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-slate-100">
+            </div>
+          </div>
+
+          <!-- Form 8: Pemantauan (Monitoring) -->
+          <div class="p-5 bg-slate-900/60 rounded-xl border border-slate-700 space-y-4">
+            <h4 class="text-sm font-bold text-emerald-400 uppercase flex items-center gap-2 border-b border-slate-700 pb-2">
+              <span>(Form 8) Rencana & Realisasi Pemantauan PI</span>
+            </h4>
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Metode / Bentuk Pemantauan</label>
+              <input type="text" id="f8-metode" required placeholder="Rekonsiliasi Triwulanan, Uji Petik Lapangan..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-slate-100">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Penanggung Jawab Pemantauan</label>
+              <input type="text" id="f8-pj" required placeholder="Sekretaris Dinas / Tim SPIP" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-slate-100">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Rencana Waktu Monitor</label>
+                <input type="text" id="f8-rwaktu" required placeholder="Juni" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-slate-100">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Realisasi Waktu Monitor</label>
+                <input type="text" id="f8-realwaktu" placeholder="Juli" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-slate-100">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Keterangan Pemantauan</label>
+              <input type="text" id="f8-ket" placeholder="Hasil pemantauan telah dilaporkan ke Inspektorat" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-slate-100">
+            </div>
+          </div>
+        </div>
+        <div class="flex justify-end pt-4 border-t border-slate-700">
+          <button type="submit" id="btn-f7f8" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-6 rounded-lg transition-all flex items-center gap-2">
+            <i data-lucide="save" class="w-4 h-4"></i> Simpan Form 7 & 8
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- === FORM 9: MONITOR KEJADIAN RISIKO & RTP === -->
+    <section id="sec-f9" class="hidden bg-slate-800 border border-slate-700 rounded-2xl shadow-xl p-6 no-print">
+      <div class="border-b border-slate-700 pb-3 mb-6">
+        <h2 class="text-xl font-bold flex items-center gap-2 text-white">
+          <i data-lucide="history" class="text-blue-500"></i> Form 9: Pencatatan Kejadian Risiko & Pelaksanaan RTP
+        </h2>
+      </div>
+      <form id="f9Form" onsubmit="submitForm(event, 'F9')" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Pilih Risiko Teranalisis</label>
+            <select id="f9-select" required class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-slate-100 focus:ring-2 focus:ring-blue-500">
+              <option value="">-- Hubungkan dengan Data Form Analisis --</option>
+            </select>
+          </div>
+
+          <!-- Kejadian Risiko Aktual -->
+          <div class="p-5 bg-slate-900/60 rounded-xl border border-slate-700 space-y-4">
+            <h4 class="text-sm font-bold text-amber-500 uppercase flex items-center gap-2 border-b border-slate-700 pb-2">
+              <span>Kejadian Risiko yang Terjadi</span>
+            </h4>
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Tanggal Terjadi</label>
+              <input type="text" id="f9-tgl" required placeholder="Contoh: Mei s/d Juni" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-slate-100">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Penyebab Sebenarnya (Sebab Kejadian)</label>
+              <textarea id="f9-sebab" required rows="2" placeholder="Sebutkan penyebab yang melatarbelakangi terjadinya kondisi aktual..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-slate-100"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Dampak yang Ditimbulkan</label>
+              <textarea id="f9-dampak" required rows="2" placeholder="Akibat kerugian/penurunan kinerja yang dialami..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-slate-100"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Keterangan Kejadian</label>
+              <input type="text" id="f9-ket" placeholder="Status penanganan kerugian..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-slate-100">
+            </div>
+          </div>
+
+          <!-- Pelaksanaan Rencana Tindak Pengendalian -->
+          <div class="p-5 bg-slate-900/60 rounded-xl border border-slate-700 space-y-4 flex flex-col justify-between">
+            <div class="space-y-4">
+              <h4 class="text-sm font-bold text-amber-500 uppercase flex items-center gap-2 border-b border-slate-700 pb-2">
+                <span>Pelaksanaan Rencana Tindak Pengendalian (RTP)</span>
+              </h4>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Rencana RTP (Rencana Tindakan)</label>
+                <textarea id="f9-rencana-rtp" required rows="2" placeholder="Rencana aksi yang sebelumnya telah disepakati di Form 6..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-slate-100"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Realisasi Pelaksanaan RTP</label>
+                <textarea id="f9-realisasi-rtp" required rows="2" placeholder="Deskripsikan bukti konkret penyelesaian tindakan pencegahan..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-slate-100"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Keterangan Realisasi</label>
+                <input type="text" id="f9-ket-real" placeholder="Tuntas / Terlambat / Berkelanjutan..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-slate-100">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="flex justify-end pt-4 border-t border-slate-700">
+          <button type="submit" id="btn-f9" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-6 rounded-lg transition-all flex items-center gap-2">
+            <i data-lucide="save" class="w-4 h-4"></i> Simpan Form 9
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- === EKSPOR MODAL (EXCEL SELECTOR) === -->
+    <div id="print-sheet-selector" class="no-print hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+        <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <i data-lucide="download" class="text-emerald-500"></i> Ekspor Kertas Kerja ke Excel
+          </h3>
+          <button onclick="togglePrintSelector(false)" class="text-slate-400 hover:text-white">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <p class="text-xs text-slate-400">Silakan pilih kertas kerja yang ingin Anda ekspor langsung ke format lembar kerja Excel (.xls):</p>
+        
+        <div class="space-y-3 max-h-[400px] overflow-y-auto pr-1">
+          <!-- Form 2a -->
+          <div class="flex justify-between items-center bg-slate-800/50 p-3 rounded-xl border border-slate-800 gap-3">
+            <div class="text-xs font-semibold text-slate-200">Form 2a: Identifikasi Risiko Strategis</div>
+            <button onclick="exportExcel('F2_Strategis')" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold py-1.5 px-4 rounded-lg flex items-center justify-center gap-1.5 transition-colors">
+              <i data-lucide="sheet" class="w-3.5 h-3.5"></i> Ekspor Excel
+            </button>
+          </div>
+          
+          <!-- Form 2b -->
+          <div class="flex justify-between items-center bg-slate-800/50 p-3 rounded-xl border border-slate-800 gap-3">
+            <div class="text-xs font-semibold text-slate-200">Form 2b: Identifikasi Risiko Operasional</div>
+            <button onclick="exportExcel('F2_Operasional')" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold py-1.5 px-4 rounded-lg flex items-center justify-center gap-1.5 transition-colors">
+              <i data-lucide="sheet" class="w-3.5 h-3.5"></i> Ekspor Excel
+            </button>
+          </div>
+
+          <!-- Form 3 & 4 -->
+          <div class="flex justify-between items-center bg-slate-800/50 p-3 rounded-xl border border-slate-800 gap-3">
+            <div class="text-xs font-semibold text-slate-200">Form 3 & 4: Matriks Pengukuran & Pengendalian</div>
+            <button onclick="exportExcel('F3_F4')" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold py-1.5 px-4 rounded-lg flex items-center justify-center gap-1.5 transition-colors">
+              <i data-lucide="sheet" class="w-3.5 h-3.5"></i> Ekspor Excel
+            </button>
+          </div>
+
+          <!-- Form 6 -->
+          <div class="flex justify-between items-center bg-slate-800/50 p-3 rounded-xl border border-slate-800 gap-3">
+            <div class="text-xs font-semibold text-slate-200">Form 6: Rencana Tindak Pengendalian (RTP)</div>
+            <button onclick="exportExcel('F6')" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold py-1.5 px-4 rounded-lg flex items-center justify-center gap-1.5 transition-colors">
+              <i data-lucide="sheet" class="w-3.5 h-3.5"></i> Ekspor Excel
+            </button>
+          </div>
+
+          <!-- Form 7 & 8 -->
+          <div class="flex justify-between items-center bg-slate-800/50 p-3 rounded-xl border border-slate-800 gap-3">
+            <div class="text-xs font-semibold text-slate-200">Form 7 & 8: Rencana Infokom & Pemantauan</div>
+            <button onclick="exportExcel('F7_F8')" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold py-1.5 px-4 rounded-lg flex items-center justify-center gap-1.5 transition-colors">
+              <i data-lucide="sheet" class="w-3.5 h-3.5"></i> Ekspor Excel
+            </button>
+          </div>
+
+          <!-- Form 9 -->
+          <div class="flex justify-between items-center bg-slate-800/50 p-3 rounded-xl border border-slate-800 gap-3">
+            <div class="text-xs font-semibold text-slate-200">Form 9: Monitoring Kejadian Risiko & RTP</div>
+            <button onclick="exportExcel('F9')" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold py-1.5 px-4 rounded-lg flex items-center justify-center gap-1.5 transition-colors">
+              <i data-lucide="sheet" class="w-3.5 h-3.5"></i> Ekspor Excel
+            </button>
+          </div>
+        </div>
+
+        <div class="flex justify-end pt-4 border-t border-slate-800">
+          <button onclick="togglePrintSelector(false)" class="bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded-lg text-xs font-semibold transition-colors">Tutup</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="bg-blue-950 border-t border-blue-900 py-4 text-center text-xs text-slate-400 no-print">
+    <p>© Dinas Pertanian dan Ketahanan Pangan (DPKP) - Kabupaten Buol. Semua Hak Cipta Dilindungi.</p>
+  </footer>
+
+  <script>
+    lucide.createIcons();
+
+    // Custom Toast Notification System to replace alert()
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `flex items-center gap-3 p-4 rounded-xl shadow-lg border text-sm transition-all duration-300 transform translate-y-2 opacity-0 pointer-events-auto max-w-sm ${
+        type === 'success' 
+          ? 'bg-emerald-950/90 text-emerald-300 border-emerald-800' 
+          : 'bg-rose-950/90 text-rose-300 border-rose-800'
+      }`;
+      
+      const icon = type === 'success' ? 'check-circle' : 'alert-circle';
+      toast.innerHTML = `
+        <i data-lucide="${icon}" class="w-5 h-5 shrink-0"></i>
+        <span class="font-medium">${message}</span>
+      `;
+      
+      container.appendChild(toast);
+      lucide.createIcons();
+      
+      // Animate In
+      setTimeout(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      }, 10);
+      
+      // Auto Remove
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-[-8px]');
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    // Database Local State
+    let database = {
+      'F2_Identifikasi': [],
+      'F3_F4_Analisis': [],
+      'F6_RTP': [],
+      'F7_F8_Infokom_Moni': [],
+      'F9_Realisasi': []
+    };
+
+    // Peta Risiko Colors (Standard SPIP)
+    function getColorClass(skor) {
+      if (skor >= 15) return 'bg-red-600 text-white border-red-700'; // Tinggi
+      if (skor >= 5) return 'bg-yellow-400 text-slate-950 border-yellow-500'; // Sedang
+      return 'bg-emerald-600 text-white border-emerald-700'; // Rendah
+    }
+
+    function switchTab(tab) {
+      // Hide all sections
+      ['dashboard', 'f2', 'f3f4', 'f6', 'f7f8', 'f9'].forEach(t => {
+        document.getElementById(`sec-${t}`).classList.add('hidden');
+        document.getElementById(`tab-${t}`).classList.remove('bg-blue-600', 'text-white');
+        document.getElementById(`tab-${t}`).classList.add('text-slate-300');
+      });
+
+      // Show selected
+      document.getElementById(`sec-${tab}`).classList.remove('hidden');
+      document.getElementById(`tab-${tab}`).classList.add('bg-blue-600', 'text-white');
+      document.getElementById(`tab-${tab}`).classList.remove('text-slate-300');
+
+      if (tab !== 'dashboard') {
+        populateDropdowns();
+      } else {
+        renderDashboardData();
+      }
+    }
+
+    // Dynamic Select-Risk Populators to ensure relational database matching
+    function populateDropdowns() {
+      // Populate F3/F4 Select from F2
+      const f3f4Select = document.getElementById('f3f4-select');
+      f3f4Select.innerHTML = '<option value="">-- Hubungkan dengan Data Identifikasi --</option>';
+      database['F2_Identifikasi'].forEach(item => {
+        f3f4Select.innerHTML += `<option value="${item['Kode Risiko']}">${item['Kode Risiko']} - ${item['Uraian/Pernyataan Risiko']}</option>`;
+      });
+
+      // Populate F6 Select from F3/F4
+      const f6Select = document.getElementById('f6-select');
+      f6Select.innerHTML = '<option value="">-- Hubungkan dengan Data Form Analisis --</option>';
+      database['F3_F4_Analisis'].forEach(item => {
+        f6Select.innerHTML += `<option value="${item['Kode Risiko']}">${item['Kode Risiko']} - ${item['Pernyataan Risiko']}</option>`;
+      });
+
+      // Populate F7/F8 Select
+      const f7f8Select = document.getElementById('f7f8-select');
+      f7f8Select.innerHTML = '<option value="">-- Hubungkan dengan Data Form Analisis --</option>';
+      database['F3_F4_Analisis'].forEach(item => {
+        f7f8Select.innerHTML += `<option value="${item['Kode Risiko']}">${item['Kode Risiko']} - ${item['Pernyataan Risiko']}</option>`;
+      });
+
+      // Populate F9 Select
+      const f9Select = document.getElementById('f9-select');
+      f9Select.innerHTML = '<option value="">-- Hubungkan dengan Data Form Analisis --</option>';
+      database['F3_F4_Analisis'].forEach(item => {
+        f9Select.innerHTML += `<option value="${item['Kode Risiko']}">${item['Kode Risiko']} - ${item['Pernyataan Risiko']}</option>`;
+      });
+    }
+
+    function onRiskSelected(element, flow) {
+      const code = element.value;
+      if (flow === 'f3f4') {
+        const risk = database['F2_Identifikasi'].find(r => r['Kode Risiko'] === code);
+        if (risk) {
+          // prefill data if needed
+        }
+      }
+    }
+
+    // Auto calculate scores
+    function calculateFormSkor(probId, dampId, skorId, tingkatId) {
+      const prob = parseInt(document.getElementById(probId).value) || 1;
+      const damp = parseInt(document.getElementById(dampId).value) || 1;
+      const skor = prob * damp;
+      
+      document.getElementById(skorId).innerText = skor;
+      
+      const el = document.getElementById(tingkatId);
+      if (skor >= 15) {
+        el.innerText = 'Tinggi';
+        el.className = 'text-xs font-bold px-2.5 py-1 rounded bg-red-600 text-white';
+      } else if (skor >= 5) {
+        el.innerText = 'Sedang';
+        el.className = 'text-xs font-bold px-2.5 py-1 rounded bg-yellow-400 text-slate-900';
+      } else {
+        el.innerText = 'Rendah';
+        el.className = 'text-xs font-bold px-2.5 py-1 rounded bg-emerald-600 text-white';
+      }
+    }
+
+    // Backend Save
+    function submitForm(e, code) {
+      e.preventDefault();
+      const btn = document.getElementById(`btn-${code.toLowerCase()}`);
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Memproses...`;
+      lucide.createIcons();
+
+      let payload = {};
+      let saveFn = '';
+
+      if (code === 'F2') {
+        payload = {
+          renstra: document.getElementById('f2-renstra').value,
+          kategori: document.getElementById('f2-kategori').value,
+          program: document.getElementById('f2-program').value,
+          tujuan: document.getElementById('f2-tujuan').value,
+          indikator: document.getElementById('f2-indikator').value,
+          tahap: document.getElementById('f2-tahap').value,
+          risiko: document.getElementById('f2-risiko').value,
+          kode: document.getElementById('f2-kode').value,
+          pemilik: document.getElementById('f2-pemilik').value,
+          sebab: document.getElementById('f2-sebab').value,
+          katSebab: document.getElementById('f2-kat-sebab').value,
+          sumber: document.getElementById('f2-sumber').value,
+          control: document.getElementById('f2-control').value,
+          dampak: document.getElementById('f2-dampak').value,
+          pihakDampak: document.getElementById('f2-pihak-dampak').value
+        };
+        saveFn = 'saveF2';
+      } else if (code === 'F3F4') {
+        const select = document.getElementById('f3f4-select');
+        const textRisk = select.options[select.selectedIndex].text.split(' - ')[1];
+        const iskor = parseInt(document.getElementById('f3f4-iskor').innerText);
+        const rskor = parseInt(document.getElementById('f3f4-rskor').innerText);
+        
+        payload = {
+          kode: select.value,
+          risiko: textRisk,
+          iProb: parseInt(document.getElementById('f3f4-iprob').value),
+          iDamp: parseInt(document.getElementById('f3f4-idamp').value),
+          iSkor: iskor,
+          iTingkat: iskor >= 15 ? 'Tinggi' : (iskor >= 5 ? 'Sedang' : 'Rendah'),
+          pUraian: document.getElementById('f3f4-puraian').value,
+          pCelah: document.getElementById('f3f4-pcelah').value,
+          pEfektif: document.getElementById('f3f4-pefektif').value,
+          rProb: parseInt(document.getElementById('f3f4-rprob').value),
+          rDamp: parseInt(document.getElementById('f3f4-rdamp').value),
+          rSkor: rskor,
+          rTingkat: rskor >= 15 ? 'Tinggi' : (rskor >= 5 ? 'Sedang' : 'Rendah'),
+          respon: document.getElementById('f3f4-respon').value
+        };
+        saveFn = 'saveF3F4';
+      } else if (code === 'F6') {
+        const select = document.getElementById('f6-select');
+        const textRisk = select.options[select.selectedIndex].text.split(' - ')[1];
+        const resObj = database['F3_F4_Analisis'].find(a => a['Kode Risiko'] === select.value) || {};
+        const tskor = parseInt(document.getElementById('f6-tskor').innerText);
+
+        payload = {
+          kode: select.value,
+          risiko: textRisk,
+          rSkor: resObj['Residual_Skor'] || 1,
+          rtp: document.getElementById('f6-rtp').value,
+          tProb: parseInt(document.getElementById('f6-tprob').value),
+          tDamp: parseInt(document.getElementById('f6-tdamp').value),
+          tSkor: tskor,
+          tTingkat: tskor >= 15 ? 'Tinggi' : (tskor >= 5 ? 'Sedang' : 'Rendah'),
+          pj: document.getElementById('f6-pj').value,
+          waktu: document.getElementById('f6-waktu').value
+        };
+        saveFn = 'saveF6';
+      } else if (code === 'F7F8') {
+        const select = document.getElementById('f7f8-select');
+        const textRisk = select.options[select.selectedIndex].text.split(' - ')[1];
+        const resObj = database['F3_F4_Analisis'].find(a => a['Kode Risiko'] === select.value) || {};
+
+        payload = {
+          kode: select.value,
+          risiko: textRisk,
+          kegiatan: document.getElementById('f7-kegiatan').value,
+          media: document.getElementById('f7-media').value,
+          penyedia: document.getElementById('f7-penyedia').value,
+          penerima: document.getElementById('f7-penerima').value,
+          rWaktuInfo: document.getElementById('f7-rwaktu').value,
+          realWaktuInfo: document.getElementById('f7-realwaktu').value,
+          ketInfo: document.getElementById('f7-ket').value,
+          metodeMon: document.getElementById('f8-metode').value,
+          pjMon: document.getElementById('f8-pj').value,
+          rWaktuMon: document.getElementById('f8-rwaktu').value,
+          realWaktuMon: document.getElementById('f8-realwaktu').value,
+          ketMon: document.getElementById('f8-ket').value
+        };
+        saveFn = 'saveF7F8';
+      } else if (code === 'F9') {
+        const select = document.getElementById('f9-select');
+        const textRisk = select.options[select.selectedIndex].text.split(' - ')[1];
+
+        payload = {
+          kode: select.value,
+          risiko: textRisk,
+          tglKejadian: document.getElementById('f9-tgl').value,
+          sebabKejadian: document.getElementById('f9-sebab').value,
+          dampKejadian: document.getElementById('f9-dampak').value,
+          ketKejadian: document.getElementById('f9-ket').value,
+          rencanaRtp: document.getElementById('f9-rencana-rtp').value,
+          realisasiRtp: document.getElementById('f9-realisasi-rtp').value,
+          ketReal: document.getElementById('f9-ket-real').value
+        };
+        saveFn = 'saveF9';
+      }
+
+      // Check for GAS Environment or Local Sandbox fallback
+      if (typeof google !== 'undefined' && google.script) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            showToast(res, 'success');
+            document.getElementById(`${code.toLowerCase()}Form`).reset();
+            loadDatabase();
+            resetSubmitBtn(btn, code);
+          })
+          .withFailureHandler(function(err) {
+            showToast('Kesalahan: ' + err.message, 'error');
+            resetSubmitBtn(btn, code);
+          })[saveFn](payload);
+      } else {
+        // Fallback Local
+        setTimeout(() => {
+          let convertedObj = {};
+          // Convert key payload to Sheet standard header for mock database
+          if (code === 'F2') {
+            convertedObj = {
+              'Periode Renstra': payload.renstra,
+              'Kategori (Strategis/Operasional)': payload.kategori,
+              'Program/Kegiatan/Subkegiatan': payload.program,
+              'Tujuan/Sasaran': payload.tujuan,
+              'Indikator Keluaran': payload.indikator,
+              'Tahap Kegiatan': payload.tahap,
+              'Uraian/Pernyataan Risiko': payload.risiko,
+              'Kode Risiko': payload.kode,
+              'Pemilik Risiko': payload.pemilik,
+              'Penyebab (Uraian)': payload.sebab,
+              'Kategori Sebab (Man/Money/Method/Machine/Material)': payload.katSebab,
+              'Sumber (Internal/Eksternal)': payload.sumber,
+              'Control (C/UC)': payload.control,
+              'Uraian Dampak': payload.dampak,
+              'Pihak Terkena Dampak': payload.pihakDampak
+            };
+            database['F2_Identifikasi'].push(convertedObj);
+          } else if (code === 'F3F4') {
+            convertedObj = {
+              'Kode Risiko': payload.kode,
+              'Pernyataan Risiko': payload.risiko,
+              'Inheren_Probabilitas': payload.iProb,
+              'Inheren_Dampak': payload.iDamp,
+              'Inheren_Skor': payload.iSkor,
+              'Inheren_Tingkat': payload.iTingkat,
+              'Pengendalian_Uraian': payload.pUraian,
+              'Celah_Pengendalian': payload.pCelah,
+              'Efektivitas (Memadai/Belum)': payload.pEfektif,
+              'Residual_Probabilitas': payload.rProb,
+              'Residual_Dampak': payload.rDamp,
+              'Residual_Skor': payload.rSkor,
+              'Residual_Tingkat': payload.rTingkat,
+              'Respon Risiko': payload.respon
+            };
+            database['F3_F4_Analisis'].push(convertedObj);
+          } else if (code === 'F6') {
+            convertedObj = {
+              'Kode Risiko': payload.kode,
+              'Pernyataan Risiko': payload.risiko,
+              'Residual_Skor': payload.rSkor,
+              'Rencana Tindak Pengendalian (RTP)': payload.rtp,
+              'Target_Probabilitas': payload.tProb,
+              'Target_Dampak': payload.tDamp,
+              'Target_Skor': payload.tSkor,
+              'Target_Tingkat': payload.tTingkat,
+              'Penanggung Jawab RTP': payload.pj,
+              'Target Waktu': payload.waktu
+            };
+            database['F6_RTP'].push(convertedObj);
+          } else if (code === 'F7F8') {
+            convertedObj = {
+              'Kode Risiko': payload.kode,
+              'Pernyataan Risiko': payload.risiko,
+              'Kegiatan Pengendalian': payload.kegiatan,
+              'Media Infokom': payload.media,
+              'Penyedia Info': payload.penyedia,
+              'Penerima Info': payload.penerima,
+              'Rencana Waktu Infokom': payload.rWaktuInfo,
+              'Realisasi Waktu Infokom': payload.realWaktuInfo,
+              'Keterangan Infokom': payload.ketInfo,
+              'Metode Pemantauan': payload.metodeMon,
+              'PJ Pemantauan': payload.pjMon,
+              'Rencana Waktu Monitor': payload.rWaktuMon,
+              'Realisasi Waktu Monitor': payload.realWaktuMon,
+              'Keterangan Monitor': payload.ketMon
+            };
+            database['F7_F8_Infokom_Moni'].push(convertedObj);
+          } else if (code === 'F9') {
+            convertedObj = {
+              'Kode Risiko': payload.kode,
+              'Pernyataan Risiko': payload.risiko,
+              'Kejadian_Tanggal': payload.tglKejadian,
+              'Kejadian_Sebab': payload.sebabKejadian,
+              'Kejadian_Dampak': payload.dampKejadian,
+              'Kejadian_Keterangan': payload.ketKejadian,
+              'Rencana_RTP': payload.rencanaRtp,
+              'Realisasi_RTP': payload.realisasiRtp,
+              'Keterangan_Realisasi': payload.ketReal
+            };
+            database['F9_Realisasi'].push(convertedObj);
+          }
+
+          showToast('PREVIEW SESSIONS: Data sukses disimpan sementara di browser!');
+          document.getElementById(`${code.toLowerCase()}Form`).reset();
+          resetSubmitBtn(btn, code);
+          loadDatabase();
+        }, 600);
+      }
+    }
+
+    function resetSubmitBtn(btn, code) {
+      btn.disabled = false;
+      btn.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i> Simpan Form ${code}`;
+      lucide.createIcons();
+    }
+
+    // Sync database from Spreadsheet
+    function loadDatabase() {
+      if (typeof google !== 'undefined' && google.script) {
+        google.script.run
+          .withSuccessHandler(function(data) {
+            database = data;
+            renderDashboardData();
+          })
+          .getAllData();
+      } else {
+        renderDashboardData();
+      }
+    }
+
+    // Render Dashboard Dashboard & Matriks 5x5
+    function renderDashboardData() {
+      const f2 = database['F2_Identifikasi'] || [];
+      const f3f4 = database['F3_F4_Analisis'] || [];
+      const f6 = database['F6_RTP'] || [];
+
+      // Render Statistics Cards
+      document.getElementById('stat-total').innerText = f2.length;
+      document.getElementById('stat-tinggi').innerText = f3f4.filter(i => (i['Residual_Skor'] || i['Inheren_Skor']) >= 15).length;
+      document.getElementById('stat-sedang').innerText = f3f4.filter(i => {
+        const s = (i['Residual_Skor'] || i['Inheren_Skor']); return s >= 5 && s < 15;
+      }).length;
+      document.getElementById('stat-rendah').innerText = f3f4.filter(i => (i['Residual_Skor'] || i['Inheren_Skor']) < 5 && (i['Residual_Skor'] || i['Inheren_Skor']) > 0).length;
+
+      // Render 5x5 Peta Risiko Matrix
+      const matrix = document.getElementById('matrix-grid');
+      matrix.innerHTML = '';
+      
+      // Matriks 5x5: Y (Probabilitas) 5 ke 1, X (Dampak) 1 ke 5
+      for (let y = 5; y >= 1; y--) {
+        for (let x = 1; x <= 5; x++) {
+          const skor = x * y;
+          const bg = getColorClass(skor);
+          
+          // Cari risiko yang memiliki prob & dampak matching dengan sel ini
+          const matchingRisks = f3f4.filter(i => {
+            const px = parseInt(i['Residual_Probabilitas'] || i['Inheren_Probabilitas']);
+            const dx = parseInt(i['Residual_Dampak'] || i['Inheren_Dampak']);
+            return px === y && dx === x;
+          });
+
+          const div = document.createElement('div');
+          div.className = `matrix-cell w-full h-full ${bg} border rounded flex items-center justify-center font-bold text-xs relative group transition-transform hover:scale-105 cursor-pointer`;
+          
+          if (matchingRisks.length > 0) {
+            div.innerHTML = `<span class="bg-white text-slate-900 rounded-full w-5 h-5 flex items-center justify-center shadow-lg">${matchingRisks.length}</span>`;
+            
+            // Popover detail risiko
+            const popover = document.createElement('div');
+            popover.className = 'absolute hidden group-hover:block bg-slate-900 text-white text-[10px] p-2.5 rounded-lg border border-slate-700 w-48 -top-12 z-50 left-1/2 transform -translate-x-1/2 shadow-2xl';
+            let list = '';
+            matchingRisks.forEach(r => list += `• ${r['Kode Risiko']}\n`);
+            popover.innerText = list;
+            div.appendChild(popover);
+          } else {
+            div.innerHTML = `<span class="opacity-20">${skor}</span>`;
+          }
+          matrix.appendChild(div);
+        }
+      }
+
+      // Render Master View Table
+      const body = document.getElementById('mainRegisterBody');
+      body.innerHTML = '';
+
+      if (f2.length === 0) {
+        body.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-slate-500 italic">Belum ada risiko teridentifikasi. Mulailah mengisi Form 2.</td></tr>';
+        return;
+      }
+
+      f2.forEach((item, index) => {
+        const rAnalisis = f3f4.find(a => a['Kode Risiko'] === item['Kode Risiko']) || {};
+        const rRtp = f6.find(b => b['Kode Risiko'] === item['Kode Risiko']) || {};
+
+        const iSkor = rAnalisis['Inheren_Skor'] || '-';
+        const rSkor = rAnalisis['Residual_Skor'] || '-';
+        const tSkor = rRtp['Target_Skor'] || '-';
+
+        const iColor = iSkor !== '-' ? getColorClass(iSkor) : 'bg-slate-700';
+        const rColor = rSkor !== '-' ? getColorClass(rSkor) : 'bg-slate-700';
+        const tColor = tSkor !== '-' ? getColorClass(tSkor) : 'bg-slate-700';
+
+        body.innerHTML += `
+          <tr class="hover:bg-slate-850 border-b border-slate-700/50 transition-colors">
+            <td class="p-2.5 text-slate-400 font-mono">${index + 1}</td>
+            <td class="p-2.5 font-bold text-blue-400 font-mono">${item['Kode Risiko']}</td>
+            <td class="p-2.5 max-w-xs truncate">${item['Uraian/Pernyataan Risiko']}</td>
+            <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-semibold ${iColor}">Skor: ${iSkor}</span></td>
+            <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-semibold ${rColor}">Skor: ${rSkor}</span></td>
+            <td class="p-2.5 text-center text-slate-400 max-w-xxs truncate">${rRtp['Rencana Tindak Pengendalian (RTP)'] || '-'}</td>
+            <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-semibold ${tColor}">Skor: ${tSkor}</span></td>
+          </tr>
+        `;
+      });
+    }
+
+    // Modal Control
+    function openExportModal() {
+      togglePrintSelector(true);
+    }
+
+    // Menampilkan & Sembunyikan Modal Unduh
+    function togglePrintSelector(show) {
+      const modal = document.getElementById('print-sheet-selector');
+      if (show) modal.classList.remove('hidden');
+      else modal.classList.add('hidden');
+    }
+
+    // Helper untuk membuat HTML Content Kertas Kerja yang seragam untuk PDF & Excel
+    function generateHTMLContent(formName) {
+      let htmlContent = '';
+      let headerInstansi = `
+        <div style="text-align: center; font-family: sans-serif; margin-bottom: 20px;">
+          <h2 style="margin: 2px 0; font-size: 14px; text-transform: uppercase;">PEMERINTAH KABUPATEN BUOL</h2>
+          <h1 style="margin: 2px 0; font-size: 16px; text-transform: uppercase;">DINAS PERTANIAN DAN KETAHANAN PANGAN</h1>
+          <p style="margin: 2px 0; font-size: 11px; color: #555;">Urusan Pemerintahan: Urusan Pilihan (Pertanian)</p>
+          <hr style="border: 0; border-top: 2px double #000; margin-top: 8px;" />
+        </div>
+      `;
+
+      if (formName === 'F2_Strategis' || formName === 'F2_Operasional') {
+        const isStrategis = formName === 'F2_Strategis';
+        const filtered = database['F2_Identifikasi'].filter(item => isStrategis ? item['Kategori (Strategis/Operasional)'] === 'Strategis' : item['Kategori (Strategis/Operasional)'] === 'Operasional');
+        
+        htmlContent = `
+          ${headerInstansi}
+          <div style="text-align: center; font-weight: bold; font-size: 12px; text-transform: uppercase; margin-bottom: 15px; font-family: sans-serif;">
+            KERTAS KERJA IDENTIFIKASI RISIKO ${isStrategis ? 'STRATEGIS (FORM 2a)' : 'OPERASIONAL (FORM 2b)'}
+          </div>
+          <table style="width: 100%; border-collapse: collapse; font-family: sans-serif; font-size: 9px;" border="1">
+            <thead>
+              <tr style="background-color: #f3f4f6; text-align: left;">
+                <th style="padding: 6px; border: 1px solid #000; text-align: center; width: 3%;">No</th>
+                <th style="padding: 6px; border: 1px solid #000; width: 8%;">Periode Renstra</th>
+                <th style="padding: 6px; border: 1px solid #000; width: 15%;">Program / Kegiatan</th>
+                <th style="padding: 6px; border: 1px solid #000; width: 15%;">Tujuan / Sasaran</th>
+                <th style="padding: 6px; border: 1px solid #000; width: 15%;">Uraian Risiko</th>
+                <th style="padding: 6px; border: 1px solid #000; text-align: center; width: 7%;">Kode</th>
+                <th style="padding: 6px; border: 1px solid #000; width: 10%;">Pemilik</th>
+                <th style="padding: 6px; border: 1px solid #000; width: 14%;">Sebab (Kategori/Sumber/Control)</th>
+                <th style="padding: 6px; border: 1px solid #000; width: 13%;">Dampak (Pihak Terkena)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filtered.length === 0 ? '<tr><td colspan="9" style="padding: 8px; text-align: center; border: 1px solid #000;">Tidak ada data.</td></tr>' : filtered.map((row, i) => `
+                <tr>
+                  <td style="padding: 6px; border: 1px solid #000; text-align: center;">${i+1}</td>
+                  <td style="padding: 6px; border: 1px solid #000; text-align: center; font-weight: bold;">${row['Periode Renstra'] || '-'}</td>
+                  <td style="padding: 6px; border: 1px solid #000;">${row['Program/Kegiatan/Subkegiatan']}</td>
+                  <td style="padding: 6px; border: 1px solid #000;">${row['Tujuan/Sasaran']}<br/><small style="color: #666;">I K: ${row['Indikator Keluaran']}</small></td>
+                  <td style="padding: 6px; border: 1px solid #000; font-weight: bold;">${row['Uraian/Pernyataan Risiko']}</td>
+                  <td style="padding: 6px; border: 1px solid #000; text-align: center; font-family: monospace;">${row['Kode Risiko']}</td>
+                  <td style="padding: 6px; border: 1px solid #000;">${row['Pemilik Risiko']}</td>
+                  <td style="padding: 6px; border: 1px solid #000;">${row['Penyebab (Uraian)']}<br/><small style="color: #444;">(${row['Kategori Sebab (Man/Money/Method/Machine/Material)']} / ${row['Sumber (Internal/Eksternal)']} / ${row['Control (C/UC)']})</small></td>
+                  <td style="padding: 6px; border: 1px solid #000;">${row['Uraian Dampak']}<br/><small style="color: #444;">Pihak Terkena: ${row['Pihak Terkena Dampak']}</small></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      } 
+      else if (formName === 'F3_F4') {
+        const data = database['F3_F4_Analisis'];
+        htmlContent = `
+          ${headerInstansi}
+          <div style="text-align: center; font-weight: bold; font-size: 12px; text-transform: uppercase; margin-bottom: 15px; font-family: sans-serif;">
+            KERTAS KERJA HASIL ANALISIS & PENGUKURAN RISIKO (FORM 3 & 4)
+          </div>
+          <table style="width: 100%; border-collapse: collapse; font-family: sans-serif; font-size: 9px;" border="1">
+            <thead>
+              <tr style="background-color: #f3f4f6; text-align: left;">
+                <th rowspan="2" style="padding: 6px; border: 1px solid #000; text-align: center;">No</th>
+                <th rowspan="2" style="padding: 6px; border: 1px solid #000; text-align: center;">Kode</th>
+                <th rowspan="2" style="padding: 6px; border: 1px solid #000;">Pernyataan Risiko</th>
+                <th colspan="3" style="padding: 6px; border: 1px solid #000; text-align: center;">Risiko Inheren (Melekat)</th>
+                <th colspan="3" style="padding: 6px; border: 1px solid #000;">Pengendalian Existing</th>
+                <th colspan="3" style="padding: 6px; border: 1px solid #000; text-align: center;">Risiko Sisa (Residual)</th>
+                <th rowspan="2" style="padding: 6px; border: 1px solid #000;">Respon Risiko</th>
+              </tr>
+              <tr style="background-color: #e5e7eb; text-align: left;">
+                <th style="padding: 4px; border: 1px solid #000; text-align: center;">P</th>
+                <th style="padding: 4px; border: 1px solid #000; text-align: center;">D</th>
+                <th style="padding: 4px; border: 1px solid #000; text-align: center;">Skor</th>
+                <th style="padding: 4px; border: 1px solid #000;">Uraian Pengendalian</th>
+                <th style="padding: 4px; border: 1px solid #000;">Celah</th>
+                <th style="padding: 4px; border: 1px solid #000;">Efektivitas</th>
+                <th style="padding: 4px; border: 1px solid #000; text-align: center;">P</th>
+                <th style="padding: 4px; border: 1px solid #000; text-align: center;">D</th>
+                <th style="padding: 4px; border: 1px solid #000; text-align: center;">Skor</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${data.length === 0 ? '<tr><td colspan="13" style="padding: 8px; text-align: center; border: 1px solid #000;">Tidak ada data.</td></tr>' : data.map((row, i) => `
+                <tr>
+                  <td style="padding: 6px; border: 1px solid #000; text-align: center;">${i+1}</td>
+                  <td style="padding: 6px; border: 1px solid #000; text-align: center; font-family: monospace; font-weight: bold;">${row['Kode Risiko']}</td>
+                  <td style="padding: 6px; border: 1px solid #000;">${row['Pernyataan Risiko']}</td>
+                  <td style="padding: 6px; border: 1px solid #000; text-align: center;">${row['Inheren_Probabilitas']}</td>
+                  <td style="padding: 6px; border: 1px solid #000; text-align: center;">${row['Inheren_Dampak']}</td>
+                  <td style="padding: 6px; border: 1px solid #000; text-align: center; font-weight: bold;">${row['Inheren_Skor']}</td>
+                  <td style="padding: 6px; border: 1px solid #000;">${row['Pengendalian_Uraian']}</td>
+                  <td style="padding: 6px; border: 1px solid #000;">${row['Celah_Pengendalian']}</td>
+                  <td style="padding: 6px; border: 1px solid #000; text-align: center;">${row['Efektivitas (Memadai/Belum)']}</td>
+                  <td style="padding: 6px; border: 1px solid #000; text-align: center;">${row['Residual_Probabilitas']}</td>
+                  <td style="padding: 6px; border: 1px solid #000; text-align: center;">${row['Residual_Dampak']}</td>
+                  <td style="padding: 6px; border: 1px solid #000; text-align: center; font-weight: bold;">${row['Residual_Skor']}</td>
+                  <td style="padding: 6px; border: 1px solid #000;">${row['Respon Risiko']}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+      else if (formName === 'F6') {
+        const data = database['F6_RTP'];
+        htmlContent = `
+          ${headerInstansi}
+          <div style="text-align: center; font-weight: bold; font-size: 12px; text-transform: uppercase; margin-bottom: 15px; font-family: sans-serif;">
+            REKAPITULASI RENCANA TINDAK PENGENDALIAN (RTP - FORM 6)
+          </div>
+          <table style="width: 100%; border-collapse: collapse; font-family: sans-serif; font-size: 9px;" border="1">
+            <thead>
+              <tr style="background-color: #f3f4f6; text-align: left;">
+                <th rowspan="2" style="padding: 6px; border: 1px solid #000; text-align: center; width: 3%;">No</th>
+                <th rowspan="2" style="padding: 6px; border: 1px solid #000; text-align: center; width: 7%;">Kode</th>
+                <th rowspan="2" style="padding: 6px; border: 1px solid #000; width: 25%;">Uraian Risiko Priortas</th>
+                <th rowspan="2" style="padding: 6px; border: 1px solid #000; text-align: center; width: 8%;">Residual Skor</th>
+                <th rowspan="2" style="padding: 6px; border: 1px solid #000; width: 25%;">Rencana Tindak Pengendalian (RTP) Baru</th>
+                <th colspan="3" style="padding: 6px; border: 1px solid #000; text-align: center; width: 15%;">Target Risk (Setelah RTP)</th>
+                <th rowspan="2" style="padding: 6px; border: 1px solid #000; width: 10%;">Penanggung Jawab</th>
+                <th rowspan="2" style="padding: 6px; border: 1px solid #000; text-align: center; width: 7%;">Target Waktu</th>
+              </tr>
+              <tr style="background-color: #e5e7eb; text-align: left;">
+                <th style="padding: 4px; border: 1px solid #000; text-align: center;">P</th>
+                <th style="padding: 4px; border: 1px solid #000; text-align: center;">D</th>
+                <th style="padding: 4px; border: 1px solid #000; text-align: center;">Skor</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${data.length === 0 ? '<tr><td colspan="10" style="padding: 8px; text-align: center; border: 1px solid #000;">Tidak ada data.</td></tr>' : data.map((row, i) => `
+                <tr>
+                  <td style="padding: 6px; border: 1px solid #000; text-align: center;">${i+1}</td>
+                  <td style="padding: 6px; border: 1px solid #000; text-align: center; font-family: monospace; font-weight: bold;">${row['Kode Risiko']}</td>
+                  <td style="padding: 6px; border: 1px solid #000;">${row['Pernyataan Risiko']}</td>
+                  <td style="padding: 6px; border: 1px solid #000; text-align: center; font-weight: bold;">${row['Residual_Skor']}</td>
+                  <td style="padding: 6px; border: 1px solid #000; font-weight: bold;">${row['Rencana Tindak Pengendalian (RTP)']}</td>
+                  <td style="padding: 6px; border: 1px solid #000; text-align: center;">${row['Target_Probabilitas']}</td>
+                  <td style="padding: 6px; border: 1px solid #000; text-align: center;">${row['Target_Dampak']}</td>
+                  <td style="padding: 6px; border: 1px solid #000; text-align: center; font-weight: bold;">${row['Target_Skor']}</td>
+                  <td style="padding: 6px; border: 1px solid #000;">${row['Penanggung Jawab RTP']}</td>
+                  <td style="padding: 6px; border: 1px solid #000; text-align: center;">${row['Target Waktu']}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+      else if (formName === 'F7_F8') {
+        const data = database['F7_F8_Infokom_Moni'];
+        htmlContent = `
+          ${headerInstansi}
+          <div style="text-align: center; font-weight: bold; font-size: 12px; text-transform: uppercase; margin-bottom: 15px; font-family: sans-serif;">
+            KERTAS KERJA RENCANA PENGKOMUNIKASIAN (FORM 7) & REALISASI MONITORING PI (FORM 8)
+          </div>
+          <table style="width: 100%; border-collapse: collapse; font-family: sans-serif; font-size: 9px;" border="1">
+            <thead>
+              <tr style="background-color: #f3f4f6; text-align: left;">
+                <th rowspan="2" style="padding: 6px; border: 1px solid #000; text-align: center;">No</th>
+                <th rowspan="2" style="padding: 6px; border: 1px solid #000; text-align: center;">Kode</th>
+                <th rowspan="2" style="padding: 6px; border: 1px solid #000;">Pernyataan Risiko</th>
+                <th colspan="4" style="padding: 6px; border: 1px solid #000;">Rencana Pengkomunikasian (Form 7)</th>
+                <th colspan="4" style="padding: 6px; border: 1px solid #000;">Rencana & Realisasi Monitoring (Form 8)</th>
+              </tr>
+              <tr style="background-color: #e5e7eb; text-align: left;">
+                <th style="padding: 4px; border: 1px solid #000;">Media / Sarana</th>
+                <th style="padding: 4px; border: 1px solid #000;">Penyedia & Penerima</th>
+                <th style="padding: 4px; border: 1px solid #000; text-align: center;">Jadwal Rencana</th>
+                <th style="padding: 4px; border: 1px solid #000;">Keterangan</th>
+                <th style="padding: 4px; border: 1px solid #000;">Metode Pemantauan</th>
+                <th style="padding: 4px; border: 1px solid #000;">PJ Pemantauan</th>
+                <th style="padding: 4px; border: 1px solid #000; text-align: center;">Jadwal Realisasi</th>
+                <th style="padding: 4px; border: 1px solid #000;">Keterangan Mon</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${data.length === 0 ? '<tr><td colspan="11" style="padding: 8px; text-align: center; border: 1px solid #000;">Tidak ada data.</td></tr>' : data.map((row, i) => `
+                <tr>
+                  <td style="padding: 6px; border: 1px solid #000; text-align: center;">${i+1}</td>
+                  <td style="padding: 6px; border: 1px solid #000; text-align: center; font-family: monospace; font-weight: bold;">${row['Kode Risiko']}</td>
+                  <td style="padding: 6px; border: 1px solid #000;">${row['Pernyataan Risiko']}</td>
+                  <td style="padding: 6px; border: 1px solid #000;">${row['Media Infokom']}</td>
+                  <td style="padding: 6px; border: 1px solid #000;">Dari: ${row['Penyedia Info']}<br/>Ke: ${row['Penerima Info']}</td>
+                  <td style="padding: 6px; border: 1px solid #000; text-align: center;">${row['Rencana Waktu Infokom']}</td>
+                  <td style="padding: 6px; border: 1px solid #000;">${row['Keterangan Infokom']}</td>
+                  <td style="padding: 6px; border: 1px solid #000;">${row['Metode Pemantauan']}</td>
+                  <td style="padding: 6px; border: 1px solid #000;">${row['PJ Pemantauan']}</td>
+                  <td style="padding: 6px; border: 1px solid #000; text-align: center;">${row['Realisasi Waktu Monitor']}</td>
+                  <td style="padding: 6px; border: 1px solid #000;">${row['Keterangan Monitor']}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+      else if (formName === 'F9') {
+        const data = database['F9_Realisasi'];
+        htmlContent = `
+          ${headerInstansi}
+          <div style="text-align: center; font-weight: bold; font-size: 12px; text-transform: uppercase; margin-bottom: 15px; font-family: sans-serif;">
+            PEMANTAUAN & PENCATATAN KEJADIAN RISIKO DAN REALISASI RTP (FORM 9)
+          </div>
+          <table style="width: 100%; border-collapse: collapse; font-family: sans-serif; font-size: 9px;" border="1">
+            <thead>
+              <tr style="background-color: #f3f4f6; text-align: left;">
+                <th rowspan="2" style="padding: 6px; border: 1px solid #000; text-align: center; width: 3%;">No</th>
+                <th rowspan="2" style="padding: 6px; border: 1px solid #000; text-align: center; width: 7%;">Kode</th>
+                <th rowspan="2" style="padding: 6px; border: 1px solid #000; width: 20%;">Pernyataan Risiko</th>
+                <th colspan="3" style="padding: 6px; border: 1px solid #000; text-align: center;">Informasi Kejadian Aktual</th>
+                <th colspan="3" style="padding: 6px; border: 1px solid #000; text-align: center;">Realisasi Pelaksanaan RTP</th>
+                <th rowspan="2" style="padding: 6px; border: 1px solid #000; width: 10%;">Ket. Realisasi</th>
+              </tr>
+              <tr style="background-color: #e5e7eb; text-align: left;">
+                <th style="padding: 4px; border: 1px solid #000; text-align: center; style="width: 10%;">Waktu / Tgl</th>
+                <th style="padding: 4px; border: 1px solid #000; style="width: 15%;">Penyebab Aktual</th>
+                <th style="padding: 4px; border: 1px solid #000; style="width: 15%;">Dampak Aktual</th>
+                <th style="padding: 4px; border: 1px solid #000; style="width: 10%;">Rencana RTP</th>
+                <th style="padding: 4px; border: 1px solid #000; style="width: 10%;">Realisasi RTP</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${data.length === 0 ? '<tr><td colspan="10" style="padding: 8px; text-align: center; border: 1px solid #000;">Tidak ada data.</td></tr>' : data.map((row, i) => `
+                <tr>
+                  <td style="padding: 6px; border: 1px solid #000; text-align: center;">${i+1}</td>
+                  <td style="padding: 6px; border: 1px solid #000; text-align: center; font-family: monospace; font-weight: bold;">${row['Kode Risiko']}</td>
+                  <td style="padding: 6px; border: 1px solid #000;">${row['Pernyataan Risiko']}</td>
+                  <td style="padding: 6px; border: 1px solid #000; text-align: center;">${row['Kejadian_Tanggal']}</td>
+                  <td style="padding: 6px; border: 1px solid #000;">${row['Kejadian_Sebab']}</td>
+                  <td style="padding: 6px; border: 1px solid #000;">${row['Kejadian_Dampak']}</td>
+                  <td style="padding: 6px; border: 1px solid #000; font-weight: bold; color: #991b1b;">${row['Rencana_RTP']}</td>
+                  <td style="padding: 6px; border: 1px solid #000; color: #065f46;">${row['Realisasi_RTP']}</td>
+                  <td style="padding: 6px; border: 1px solid #000;">${row['Keterangan_Realisasi']}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+
+      return htmlContent;
+    }
+
+    // Ekspor Kertas Kerja Terpilih sebagai file Excel (.xls) secara Dinamis
+    function exportExcel(formName) {
+      showToast(`Menyiapkan lembar Excel untuk ${formName.replace('_', ' ')}...`, 'success');
+      try {
+        const html = generateHTMLContent(formName);
+        
+        // Template standar berkas excel dengan dukungan styling gridlines
+        const excelTemplate = `
+          <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+          <head>
+            <meta charset="UTF-8">
+            <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Kertas Kerja</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
+            <style>
+              table { border-collapse: collapse; }
+              th, td { border: 1px solid #000; padding: 6px; font-family: Arial, sans-serif; font-size: 10px; }
+              th { background-color: #f3f4f6; font-weight: bold; }
+            </style>
+          </head>
+          <body>
+            ${html}
+          </body>
+          </html>
+        `;
+
+        // Membuat blob data bertipe Excel
+        const blob = new Blob([excelTemplate], { type: 'application/vnd.ms-excel;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        
+        a.href = url;
+        a.download = `Kertas_Kerja_${formName}.xls`;
+        document.body.appendChild(a);
+        a.click();
+        
+        // Pembersihan instan setelah tautan dipicu
+        setTimeout(() => {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 100);
+
+        showToast(`Lembar kerja Excel ${formName.replace('_', ' ')} berhasil diunduh!`, 'success');
+      } catch (err) {
+        showToast('Gagal mengekspor Excel: ' + err.message, 'error');
+      }
+    }
+
+    // Inisialisasi awal database lokal pada saat load pertama
+    loadDatabase();
+  </script>
+</body>
+</html>
